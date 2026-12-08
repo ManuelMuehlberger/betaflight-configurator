@@ -468,7 +468,7 @@
                         icon="i-lucide-wind"
                     >
                         <template v-if="preflight.weather.hourly?.length" #actions>
-                            <div role="group" class="contents" :aria-label="$t('preflightWindViewLabel')">
+                            <fieldset class="contents" :aria-label="$t('preflightWindViewLabel')">
                                 <UButton
                                     v-for="view in windViews"
                                     :key="view.value"
@@ -482,7 +482,7 @@
                                     class="rounded-full"
                                     @click="windView = view.value"
                                 />
-                            </div>
+                            </fieldset>
                         </template>
                         <WindForecastChart
                             v-if="preflight.weather.hourly?.length && windView === 'chart'"

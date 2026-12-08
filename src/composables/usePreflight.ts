@@ -306,8 +306,7 @@ export const WIND_STATUS_SCALE = [
 
 export function getWindStatus(windSpeed: Reading, gusts: Reading): StatusResult {
     const maxWind = Math.max(windSpeed || 0, gusts || 0);
-    const { level, label } =
-        WIND_STATUS_SCALE.find((status) => maxWind < status.below) ?? WIND_STATUS_SCALE[WIND_STATUS_SCALE.length - 1];
+    const { level, label } = WIND_STATUS_SCALE.find((status) => maxWind < status.below) ?? WIND_STATUS_SCALE.at(-1)!;
     return { level, label, cssClass: `status-${level}` };
 }
 

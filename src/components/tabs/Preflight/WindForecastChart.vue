@@ -236,16 +236,14 @@ const lines = computed(() =>
     }),
 );
 
+function legendRange(from: number, to: number) {
+    const speed = (value: number) => Number(formatWind(value));
+    if (!Number.isFinite(to)) return `≥ ${speed(from)}`;
+    if (from === 0) return `< ${speed(to)}`;
+    return `${speed(from)}–${speed(to)}`;
+}
 const legend = computed(() =>
-    windLegend(WIND_STATUS_SCALE).map((item) => {
-        const speed = (value: number) => Number(formatWind(value));
-        const range = Number.isFinite(item.to)
-            ? item.from === 0
-                ? `< ${speed(item.to)}`
-                : `${speed(item.from)}–${speed(item.to)}`
-            : `≥ ${speed(item.from)}`;
-        return { ...item, range };
-    }),
+    windLegend(WIND_STATUS_SCALE).map((item) => ({ ...item, range: legendRange(item.from, item.to) })),
 );
 
 const probabilities = computed(() => props.hours.map((row) => row.precipitationProbability));
@@ -286,13 +284,17 @@ const ticks = computed(() => {
     }));
 });
 
-const description = computed(() =>
-    [
+const description = computed(() => {
+    const probability = hour.value.precipitationProbability;
+    const rainText = Number.isFinite(probability)
+        ? i18n.getMessage("preflightRainLabel", { probability })
+        : `${i18n.getMessage("preflightRainProb")} –`;
+    return [
         props.formatTime(hour.value.time),
-        `${i18n.getMessage("preflightRainProb")} ${Number.isFinite(hour.value.precipitationProbability) ? `${hour.value.precipitationProbability}%` : "–"}`,
+        rainText,
         ...series.map((s) => `${seriesLabel(s)} ${formatWind(hour.value[s.key])} ${windUnit.value}`),
-    ].join(", "),
-);
+    ].join(", ");
+});
 
 const slider = useTemplateRef<HTMLInputElement>("slider");
 const pointerFocus = ref(false);
