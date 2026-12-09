@@ -7,6 +7,10 @@
         @mousemove="onMouseMove"
         @mouseup="onMouseUp"
         @mouseleave="onMouseLeave"
+        @touchstart.passive="onTouchStart"
+        @touchmove.passive="onTouchMove"
+        @touchend="onTouchEnd"
+        @touchcancel="touchStart = null"
     >
         <LedGridPoint
             v-for="(led, index) in gridLeds"
@@ -74,6 +78,53 @@ const selectionStart = ref<{ x: number; y: number } | null>(null);
 const selectionBox = ref<SelectionBox | null>(null);
 const isShiftPressed = ref(false);
 const initialSelection = ref(new Set<number>());
+// Finger travel beyond this turns a tap into a scroll
+const TAP_SLOP_PX = 10;
+// index is null when the tap starts between cells
+const touchStart = ref<{ x: number; y: number; index: number | null } | null>(null);
+
+const movedBeyondSlop = (touch: Touch, start: { x: number; y: number }) =>
+    Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > TAP_SLOP_PX;
+
+const onTouchStart = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    const target = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-index]") : null;
+    const index = Number.parseInt(target?.dataset.index ?? "", 10);
+    touchStart.value =
+        event.touches.length === 1 && touch
+            ? { x: touch.clientX, y: touch.clientY, index: Number.isNaN(index) ? null : index }
+            : null;
+};
+
+const onTouchMove = (event: TouchEvent) => {
+    const touch = event.touches[0];
+    if (!touch || event.touches.length !== 1 || (touchStart.value && movedBeyondSlop(touch, touchStart.value))) {
+        touchStart.value = null;
+    }
+};
+
+const onTouchEnd = (event: TouchEvent) => {
+    const start = touchStart.value;
+    touchStart.value = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch || event.touches.length || movedBeyondSlop(touch, start)) {
+        return;
+    }
+    // Stops the browser's emulated mouse click: on a cell it would toggle the cell again, and
+    // between cells the mouse handler would clear the selection built up by earlier taps
+    event.preventDefault();
+    if (start.index === null) {
+        return;
+    }
+    const selection = new Set(props.selectedIndices);
+    if (selection.has(start.index)) {
+        selection.delete(start.index);
+    } else {
+        selection.add(start.index);
+    }
+    emit("selection-change", selection);
+    emit("selection-end");
+};
 
 // Handle keyboard events for shift key
 const handleKeyDown = (e: KeyboardEvent) => {

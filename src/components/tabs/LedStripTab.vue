@@ -10,21 +10,24 @@
             </UiBox>
 
             <!-- LED Grid Container -->
-            <div class="grid-container" :inert="!dataLoaded">
-                <!-- LED Grid with custom selection -->
-                <LedGrid
-                    :grid-leds="gridLeds"
-                    :wire-mode="wireMode"
-                    :selected-indices="selectedIndices"
-                    :hsv-to-color="hsvToColor"
-                    :led-colors="ledColors"
-                    @selection-change="onSelectionChange"
-                    @selection-end="onSelectionEnd"
-                />
+            <p class="grid-touch-hint">{{ $t("ledStripTouchHint") }}</p>
+            <div class="grid-scroll" tabindex="0" :aria-label="$t('ledStripGridLabel')">
+                <div class="grid-container" :inert="!dataLoaded">
+                    <!-- LED Grid with custom selection -->
+                    <LedGrid
+                        :grid-leds="gridLeds"
+                        :wire-mode="wireMode"
+                        :selected-indices="selectedIndices"
+                        :hsv-to-color="hsvToColor"
+                        :led-colors="ledColors"
+                        @selection-change="onSelectionChange"
+                        @selection-end="onSelectionEnd"
+                    />
 
-                <!-- Grid sections overlay -->
-                <div class="gridSections">
-                    <div class="block" v-for="i in 16" :key="i"></div>
+                    <!-- Grid sections overlay -->
+                    <div class="gridSections">
+                        <div class="block" v-for="i in 16" :key="i"></div>
+                    </div>
                 </div>
             </div>
 
@@ -1117,10 +1120,27 @@ watch(auxChannelValue, (newVal) => {
 
     /* Grid Container */
 
+    .grid-touch-hint {
+        display: none;
+    }
+
+    @media (pointer: coarse) {
+        .grid-touch-hint {
+            display: block;
+        }
+    }
+
+    .grid-scroll {
+        float: inline-start;
+        max-width: 100%;
+        overflow-x: auto;
+        margin-inline-end: 30px;
+    }
+
     .grid-container {
         position: relative;
-        float: inline-start;
-        margin-inline-end: 30px;
+        /* Keeps the grid's inner z-indexes below the fixed Save toolbar it scrolls under on phones */
+        z-index: 0;
         width: calc(29px * 16 + 3px);
         height: calc(29px * 16 + 3px);
     }
@@ -1612,6 +1632,10 @@ watch(auxChannelValue, (newVal) => {
     /* Responsive */
 
     @media all and (max-width: 575px) {
+        .grid-scroll {
+            margin-inline-end: 0;
+        }
+
         .controls {
             width: 100%;
         }
