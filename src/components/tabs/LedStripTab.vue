@@ -11,7 +11,7 @@
 
             <!-- LED Grid Container -->
             <p class="grid-touch-hint">{{ $t("ledStripTouchHint") }}</p>
-            <section class="grid-scroll" :inert="!dataLoaded" :aria-label="$t('ledStripGridLabel')">
+            <section class="grid-scroll" :inert="!dataLoaded" tabindex="0" :aria-label="$t('ledStripGridLabel')">
                 <div class="grid-container">
                     <!-- LED Grid with custom selection -->
                     <LedGrid
