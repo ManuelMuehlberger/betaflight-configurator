@@ -1124,7 +1124,7 @@ watch(auxChannelValue, (newVal) => {
         display: none;
     }
 
-    @media (pointer: coarse) {
+    @media (any-pointer: coarse) {
         .grid-touch-hint {
             display: block;
         }
