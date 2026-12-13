@@ -84,6 +84,23 @@ describe("LED grid touch selection", () => {
         wrapper.unmount();
     });
 
+    it("keeps the selection on a tap between two cells", async () => {
+        const wrapper = grid();
+        await wrapper.setProps({ selectedIndices: new Set([3]) });
+        const container = wrapper.find(".led-grid-container");
+        await container.trigger("touchstart", { touches: [touch(10, 10)] });
+        // A tap that is not cancelled makes the browser send mousedown, which clears the selection
+        const end = Object.assign(new Event("touchend", { bubbles: true, cancelable: true }), {
+            touches: [],
+            changedTouches: [touch(10, 10)],
+        });
+        container.element.dispatchEvent(end);
+        expect(end.defaultPrevented).toBe(true);
+        expect(wrapper.emitted("selection-change")).toBeUndefined();
+        expect(wrapper.emitted("selection-end")).toBeUndefined();
+        wrapper.unmount();
+    });
+
     it("does not select when a swipe returns to its starting point or is cancelled", async () => {
         const wrapper = grid();
         const cell = wrapper.find('[data-index="0"]');
