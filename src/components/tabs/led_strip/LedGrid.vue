@@ -78,7 +78,7 @@ const selectionStart = ref<{ x: number; y: number } | null>(null);
 const selectionBox = ref<SelectionBox | null>(null);
 const isShiftPressed = ref(false);
 const initialSelection = ref(new Set<number>());
-const touchStart = ref<{ x: number; y: number; index: number } | null>(null);
+const touchStart = ref<{ x: number; y: number; index: number | null } | null>(null);
 
 // Finger travel beyond this turns a tap into a scroll swipe
 const TAP_MOVE_TOLERANCE_PX = 10;
@@ -91,8 +91,8 @@ const onTouchStart = (event: TouchEvent) => {
     const target = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-index]") : null;
     const index = Number.parseInt(target?.dataset.index ?? "", 10);
     touchStart.value =
-        event.touches.length === 1 && touch && !Number.isNaN(index)
-            ? { x: touch.clientX, y: touch.clientY, index }
+        event.touches.length === 1 && touch
+            ? { x: touch.clientX, y: touch.clientY, index: Number.isNaN(index) ? null : index }
             : null;
 };
 
@@ -110,7 +110,11 @@ const onTouchEnd = (event: TouchEvent) => {
     if (!start || !touch || event.touches.length || !isTap(touch, start)) {
         return;
     }
+    // Stop the compatibility mouse events, so that a tap between LEDs does not clear the selection
     event.preventDefault();
+    if (start.index === null) {
+        return;
+    }
     const selection = new Set(props.selectedIndices);
     if (selection.has(start.index)) {
         selection.delete(start.index);
