@@ -123,7 +123,7 @@ describe("windScale", () => {
     });
 
     it("ignores missing values and falls back to 0–2 without any", () => {
-        expect(windScale([Number.NaN, 6.5, null as unknown as number, 9])).toEqual({ floor: 6, ceiling: 9 });
+        expect(windScale([Number.NaN, 6.5, null, 9])).toEqual({ floor: 6, ceiling: 9 });
         expect(windScale([Number.NaN])).toEqual({ floor: 0, ceiling: 2 });
     });
 });

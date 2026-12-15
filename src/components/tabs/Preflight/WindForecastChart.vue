@@ -211,9 +211,10 @@ const nowPosition = computed(() =>
 );
 
 const scale = computed(() => windScale(props.hours.flatMap((row) => series.map((s) => row[s.key]))));
-const y = (speed: number) => windY(speed, scale.value);
+// Callers skip missing readings
+const y = (speed: number | null) => windY(speed ?? 0, scale.value);
 // Same rating as the hourly table, gusts included
-const severity = (speed: number, gusts = hour.value.windGusts) =>
+const severity = (speed: number | null, gusts = hour.value.windGusts) =>
     `var(--severity-${getWindStatus(speed, gusts).level})`;
 const gradientPrefix = `wf-${useId().replaceAll(/\W/g, "")}`;
 const legendId = `${gradientPrefix}-legend`;

@@ -21,6 +21,10 @@
 
 const HOUR = 3_600_000;
 
+/** A forecast reading; the service leaves out values it doesn't have */
+type Reading = number | null;
+const isKnown = (value: Reading): value is number => Number.isFinite(value);
+
 export function hoursIntoForecast(firstHour: number, now: number) {
     return (now - firstHour) / HOUR;
 }
@@ -35,8 +39,8 @@ export function hourX(index: number, count: number) {
 }
 
 /** Whole-number y range of the speeds, at least 0 and 2 units tall */
-export function windScale(speeds: number[]) {
-    const finite = speeds.filter(Number.isFinite);
+export function windScale(speeds: Reading[]) {
+    const finite = speeds.filter(isKnown);
     const floor = Math.max(0, Math.floor(finite.length ? Math.min(...finite) : 0));
     const ceiling = Math.max(floor + 2, Math.ceil(Math.max(0, ...finite)));
     return { floor, ceiling };
@@ -52,11 +56,11 @@ export function rainY(probability: number) {
 }
 
 /** SVG path through `values`, with a gap at each missing value */
-export function buildSeriesPath(values: number[], y: (value: number) => number) {
+export function buildSeriesPath(values: Reading[], y: (value: number) => number) {
     let path = "";
     let connected = false;
     for (const [i, value] of values.entries()) {
-        const finite = Number.isFinite(value);
+        const finite = isKnown(value);
         if (finite) path += `${connected ? "L" : "M"}${hourX(i, values.length)} ${y(value)} `;
         connected = finite;
     }
@@ -64,12 +68,12 @@ export function buildSeriesPath(values: number[], y: (value: number) => number) 
 }
 
 /** Rain outline, skipping dry stretches */
-export function buildRainLine(probabilities: number[]) {
+export function buildRainLine(probabilities: Reading[]) {
     const segments: string[] = [];
     for (let i = 1; i < probabilities.length; i++) {
         const previous = probabilities[i - 1];
         const next = probabilities[i];
-        if (Number.isFinite(previous) && Number.isFinite(next) && (previous > 0 || next > 0)) {
+        if (isKnown(previous) && isKnown(next) && (previous > 0 || next > 0)) {
             const x = (index: number) => hourX(index, probabilities.length);
             segments.push(`M${x(i - 1)} ${rainY(previous)} L${x(i)} ${rainY(next)}`);
         }
@@ -78,7 +82,7 @@ export function buildRainLine(probabilities: number[]) {
 }
 
 /** Rain area, split at missing hours */
-export function buildRainArea(probabilities: number[]) {
+export function buildRainArea(probabilities: Reading[]) {
     const segments: string[] = [];
     let points: string[] = [];
     let start = 0;
@@ -88,7 +92,7 @@ export function buildRainArea(probabilities: number[]) {
         points = [];
     };
     for (const [i, probability] of probabilities.entries()) {
-        if (!Number.isFinite(probability)) {
+        if (!isKnown(probability)) {
             close();
             continue;
         }
@@ -100,8 +104,8 @@ export function buildRainArea(probabilities: number[]) {
     return segments.join(" ");
 }
 
-export function isDryForecast(probabilities: number[]) {
-    const known = probabilities.filter(Number.isFinite);
+export function isDryForecast(probabilities: Reading[]) {
+    const known = probabilities.filter(isKnown);
     return known.length > 0 && known.every((probability) => probability === 0);
 }
 
