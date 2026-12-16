@@ -222,36 +222,42 @@
             <!-- PID Table -->
             <UiBox type="neutral">
                 <div
-                    class="grid grid-cols-[3rem_repeat(5,minmax(4rem,1fr))] gap-x-2 gap-y-1 items-center min-w-0 overflow-x-auto pb-1"
+                    class="grid grid-cols-[3rem_repeat(5,minmax(min-content,1fr))] gap-x-2 gap-y-1 items-center min-w-0 overflow-x-auto pb-1"
                 >
                     <!-- Header -->
-                    <div></div>
-                    <div class="flex items-center justify-center gap-0.5 text-xs">
+                    <div class="sticky left-0 z-10 -mr-2 pr-2 bg-(--surface-100) self-stretch"></div>
+                    <div class="flex items-center justify-center gap-0.5 min-w-16 whitespace-nowrap text-xs">
                         <span v-html="$t('pidTuningProportional')"></span>
                         <HelpIcon :text="$t('pidTuningProportionalHelp')" />
                     </div>
-                    <div class="flex items-center justify-center gap-0.5 text-xs">
+                    <div class="flex items-center justify-center gap-0.5 min-w-16 whitespace-nowrap text-xs">
                         <span v-html="$t('pidTuningIntegral')"></span>
                         <HelpIcon :text="$t('pidTuningIntegralHelp')" />
                     </div>
-                    <div class="flex items-center justify-center gap-0.5 text-xs">
+                    <div class="flex items-center justify-center gap-0.5 min-w-16 whitespace-nowrap text-xs">
                         <span v-html="$t(derivativeLabel)"></span>
                         <HelpIcon :text="$t(derivativeHelp)" />
                     </div>
-                    <div class="flex items-center justify-center gap-0.5 text-xs">
+                    <div class="flex items-center justify-center gap-0.5 min-w-16 whitespace-nowrap text-xs">
                         <span v-html="$t(dMaxLabel)"></span>
                         <HelpIcon :text="$t(dMaxHelp)" />
                     </div>
-                    <div class="flex items-center justify-center gap-0.5 text-xs">
+                    <div class="flex items-center justify-center gap-0.5 min-w-16 whitespace-nowrap text-xs">
                         <span v-html="$t('pidTuningFeedforward')"></span>
                         <HelpIcon :text="$t('pidTuningFeedforwardHelp')" />
                     </div>
 
                     <!-- Section label -->
-                    <div class="col-span-6 text-xs text-dimmed">{{ $t("pidTuningBasic") }}</div>
+                    <div class="col-span-6 sticky left-0 w-fit text-xs text-dimmed">{{ $t("pidTuningBasic") }}</div>
 
                     <!-- ROLL -->
-                    <div class="font-bold text-white text-center py-0.5 px-1 bg-axis-roll rounded text-xs">ROLL</div>
+                    <div
+                        class="sticky left-0 z-10 -mr-2 pr-2 self-stretch flex flex-col justify-center bg-(--surface-100)"
+                    >
+                        <div class="font-bold text-white text-center py-0.5 px-1 bg-axis-roll rounded text-xs">
+                            ROLL
+                        </div>
+                    </div>
                     <UInputNumber
                         v-model="pidRollP"
                         :step="1"
@@ -305,7 +311,13 @@
                     />
 
                     <!-- PITCH -->
-                    <div class="font-bold text-white text-center py-0.5 px-1 bg-axis-pitch rounded text-xs">PITCH</div>
+                    <div
+                        class="sticky left-0 z-10 -mr-2 pr-2 self-stretch flex flex-col justify-center bg-(--surface-100)"
+                    >
+                        <div class="font-bold text-white text-center py-0.5 px-1 bg-axis-pitch rounded text-xs">
+                            PITCH
+                        </div>
+                    </div>
                     <UInputNumber
                         v-model="pidPitchP"
                         :step="1"
@@ -359,7 +371,11 @@
                     />
 
                     <!-- YAW -->
-                    <div class="font-bold text-white text-center py-0.5 px-1 bg-axis-yaw rounded text-xs">YAW</div>
+                    <div
+                        class="sticky left-0 z-10 -mr-2 pr-2 self-stretch flex flex-col justify-center bg-(--surface-100)"
+                    >
+                        <div class="font-bold text-white text-center py-0.5 px-1 bg-axis-yaw rounded text-xs">YAW</div>
+                    </div>
                     <UInputNumber
                         v-model="pidYawP"
                         :step="1"
@@ -413,22 +429,29 @@
                     />
 
                     <!-- Physical units -->
-                    <div class="col-span-6 flex items-center gap-0.5 pt-2 text-xs text-dimmed">
+                    <div class="col-span-6 sticky left-0 w-fit flex items-center gap-0.5 pt-2 text-xs text-dimmed">
                         <span>{{ $t("pidTuningPhysicalUnits") }}</span>
                         <HelpIcon :text="$t('pidTuningPhysicalUnitsHelp')" />
                     </div>
-                    <div></div>
+                    <div class="sticky left-0 z-10 -mr-2 pr-2 bg-(--surface-100) self-stretch"></div>
                     <div
                         v-for="(unit, index) in physicalUnitHeaders"
                         :key="index"
-                        class="flex items-center justify-center gap-0.5 text-xs text-dimmed"
+                        class="flex items-center justify-center gap-0.5 whitespace-nowrap text-xs text-dimmed"
                     >
                         <span>{{ $t(unit.label) }}</span>
                         <HelpIcon :text="$t(unit.help)" />
                     </div>
                     <template v-for="row in physicalUnitRows" :key="row.axis">
-                        <div class="font-bold text-white text-center py-0.5 px-1 rounded text-xs" :class="row.class">
-                            {{ row.axis }}
+                        <div
+                            class="sticky left-0 z-10 -mr-2 pr-2 self-stretch flex flex-col justify-center bg-(--surface-100)"
+                        >
+                            <div
+                                class="font-bold text-white text-center py-0.5 px-1 rounded text-xs"
+                                :class="row.class"
+                            >
+                                {{ row.axis }}
+                            </div>
                         </div>
                         <div v-for="(value, index) in row.values" :key="index" class="text-center text-sm tabular-nums">
                             {{ value }}
