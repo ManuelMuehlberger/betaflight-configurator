@@ -104,9 +104,9 @@ export function buildRainArea(probabilities: Reading[]) {
     return segments.join(" ");
 }
 
+/** Dry only when every hour is known to be 0%; a missing reading could be rain */
 export function isDryForecast(probabilities: Reading[]) {
-    const known = probabilities.filter(isKnown);
-    return known.length > 0 && known.every((probability) => probability === 0);
+    return probabilities.length > 0 && probabilities.every((probability) => probability === 0);
 }
 
 /** Which hourly ticks get a label without overlapping. First and last are always labelled. */

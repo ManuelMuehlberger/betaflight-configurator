@@ -182,8 +182,13 @@ describe("rain shapes", () => {
 });
 
 describe("isDryForecast", () => {
-    it("is dry when every known hour is 0%", () => {
-        expect(isDryForecast([0, 0, Number.NaN, 0])).toBe(true);
+    it("is dry when every hour is 0%", () => {
+        expect(isDryForecast([0, 0, 0])).toBe(true);
+    });
+
+    it("is not dry when an hour's reading is missing", () => {
+        expect(isDryForecast([0, null, 0])).toBe(false);
+        expect(isDryForecast([0, Number.NaN, 0])).toBe(false);
     });
 
     it("is not dry with any chance of rain", () => {
